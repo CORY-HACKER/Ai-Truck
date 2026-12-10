@@ -1,0 +1,6 @@
+{
+  "name": "AI Truck Simulator",
+  "description": "1981 International Cabover 18-speed heavy truck driving simulator with realistic diesel torque curve, Eaton Fuller transmission physics, and 220 km/h top speed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
