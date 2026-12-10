@@ -62,40 +62,39 @@ jobs:
           else:
               xml = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
 
-          if re.search(r'<string\\s+name=["\\']app_name["\\']', xml):
+          if re.search(r"<string\s+name=['\"]app_name['\"]", xml):
               xml = re.sub(
-                  r'(<string\\s+name=["\\']app_name["\\'][^>]*>).*?(</string>)',
-                  r'\\1AI Truck Simulator\\2',
+                  r"(<string\s+name=['\"]app_name['\"][^>]*>).*?(</string>)",
+                  r"\1AI Truck Simulator\2",
                   xml,
                   count=1,
                   flags=re.S
               )
           else:
-              xml = xml.replace("</resources>", "    <string name=\\"app_name\\">AI Truck Simulator</string>\\n</resources>")
+              xml = xml.replace("</resources>", '    <string name="app_name">AI Truck Simulator</string>\n</resources>')
           strings.write_text(xml, encoding="utf-8")
 
           text = manifest.read_text(encoding="utf-8")
-          match = re.search(r'<application\\b[^>]*>', text, flags=re.S)
+          match = re.search(r"<application\b[^>]*>", text, flags=re.S)
           if not match:
               raise SystemExit("No application element found in AndroidManifest.xml")
           tag = match.group(0)
-          if re.search(r'android:label\\s*=', tag):
-              tag = re.sub(r'android:label\\s*=\\s*["\\'][^"\\']*["\\']',
+          if re.search(r"android:label\s*=", tag):
+              tag = re.sub(r"android:label\s*=\s*['\"][^'\"]*['\"]",
                            'android:label="@string/app_name"', tag, count=1)
           else:
               tag = tag[:-1] + ' android:label="@string/app_name">'
           text = text[:match.start()] + tag + text[match.end():]
           manifest.write_text(text, encoding="utf-8")
 
-          # Verify the existing application ID/package is still present and unchanged.
+          # Do not change applicationId, package, or the existing launcher icon.
           gradle = Path("CaboverSim/app/build.gradle")
           if not gradle.exists():
               raise SystemExit("Android app/build.gradle missing")
-          print("Launcher label set to AI Truck Simulator; existing package configuration preserved.")
+          print("Launcher label set to AI Truck Simulator; existing package and icon preserved.")
           PY
 
           test -s CaboverSim/app/src/main/assets/index.html
-          grep -R "com.cabover.sim" -n CaboverSim/app/src/main CaboverSim/app/build.gradle || true
 
       - name: Build debug APK
         working-directory: CaboverSim
